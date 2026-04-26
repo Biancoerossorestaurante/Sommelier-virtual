@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sommelier Virtual</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --burgundy: #5C1A1A;
+    --deep-red: #8B2635;
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --cream: #F5EFE0;
+    --dark: #1A0A0A;
+    --darker: #0D0505;
+    --text-light: #D4C5A9;
+    --text-muted: #8A7560;
+    --card-bg: rgba(30,10,10,0.85);
+    --border: rgba(201,168,76,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--darker);
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(92,26,26,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,38,53,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(92,26,26,0.3) 0%, transparent 50%);
+    pointer-events:none; z-index:0;
+  }
+  .container {
+    position:relative; z-index:1;
+    max-width:860px; margin:0 auto;
+    padding:0 20px;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+  header {
+    text-align:center;
+    padding:48px 0 32px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:32px;
+  }
+  .logo-ornament {
+    display:flex; align-items:center; justify-content:center;
+    gap:16px; margin-bottom:16px;
+  }
+  .ornament-line {
+    flex:1; height:1px;
+    background:linear-gradient(to right, transparent, var(--gold), transparent);
+    max-width:120px;
+  }
+  .wine-icon { font-size:28px; filter:drop-shadow(0 0 8px rgba(201,168,76,0.5)); }
+  header h1 {
+    font-family:'Playfair Display', serif;
+    font-size:clamp(2rem,5vw,3.2rem);
+    font-weight:600;
+    background:linear-gradient(135deg, var(--gold-light), var(--gold), #A0732A);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    margin-bottom:8px;
+  }
+  header .subtitle {
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic; font-size:1.1rem;
+    color:var(--text-muted); letter-spacing:0.08em;
+  }
+
+  /* CHAT */
+  #chat-screen { flex:1; display:flex; flex-direction:column; gap:0; padding-bottom:24px; }
+  .chat-messages {
+    flex:1; overflow-y:auto;
+    padding:8px 0 24px;
+    display:flex; flex-direction:column; gap:20px;
+    scroll-behavior:smooth;
+    max-height:calc(100vh - 320px);
+  }
+  .chat-messages::-webkit-scrollbar { width:4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  .message { display:flex; gap:14px; animation:fadeInUp 0.4s ease; }
+  .message.user { flex-direction:row-reverse; }
+  @keyframes fadeInUp {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .avatar {
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex-shrink:0; margin-top:2px;
+  }
+  .avatar.sommelier {
+    background:linear-gradient(135deg, var(--burgundy), var(--deep-red));
+    border:1px solid var(--gold);
+    box-shadow:0 0 12px rgba(201,168,76,0.2);
+  }
+  .avatar.user-av { background:rgba(255,255,255,0.08); border:1px solid var(--border); }
+  .bubble {
+    max-width:75%; padding:14px 18px;
+    border-radius:2px; line-height:1.65; font-size:0.92rem;
+  }
+  .message.assistant .bubble {
+    background:var(--card-bg); border:1px solid var(--border);
+    color:var(--cream); border-top-left-radius:0;
+    backdrop-filter:blur(8px); box-shadow:0 4px 16px rgba(0,0,0,0.2);
+  }
+  .message.user .bubble {
+    background:linear-gradient(135deg, rgba(92,26,26,0.6), rgba(139,38,53,0.5));
+    border:1px solid rgba(201,168,76,0.2);
+    color:var(--cream); border-top-right-radius:0;
+  }
+
+  /* Wine cards */
+  .wine-recommendations { display:flex; flex-direction:column; gap:14px; margin-top:14px; }
+  .wine-card {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(201,168,76,0.2);
+    border-radius:2px; padding:14px;
+    display:flex; gap:14px;
+    transition:border-color 0.3s;
+  }
+  .wine-card:hover { border-color:rgba(201,168,76,0.5); }
+  .wine-img-box {
+    width:52px; height:78px; flex-shrink:0;
+    background:rgba(139,38,53,0.3);
+    border:1px solid var(--border); border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; color:var(--text-muted); overflow:hidden;
+  }
+  .wine-img-box img { width:100%; height:100%; object-fit:cover; }
+  .wine-info { flex:1; }
+  .wine-name { font-family:'Playfair Display', serif; font-size:1rem; color:var(--gold-light); margin-bottom:4px; }
+  .wine-meta { font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; letter-spacing:0.05em; }
+  .wine-desc { font-size:0.82rem; color:var(--text-light); line-height:1.5; margin-bottom:6px; }
+  .wine-maridaje { font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; }
+  .wine-price { font-family:'Cormorant Garamond', serif; font-size:1.05rem; color:var(--gold); }
+  .wine-tags { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+  .tag {
+    font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
+    padding:2px 8px; border:1px solid rgba(201,168,76,0.25);
+    color:var(--text-muted); border-radius:1px;
+  }
+
+  /* Typing */
+  .typing-indicator {
+    display:flex; gap:5px; padding:14px 18px;
+    background:var(--card-bg); border:1px solid var(--border);
+    border-top-left-radius:0; border-radius:2px; width:fit-content;
+  }
+  .typing-dot {
+    width:6px; height:6px; background:var(--gold); border-radius:50%;
+    animation:typing 1.2s infinite; opacity:0.4;
+  }
+  .typing-dot:nth-child(2) { animation-delay:0.2s; }
+  .typing-dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes typing {
+    0%,100% { opacity:0.4; transform:translateY(0); }
+    50%      { opacity:1;   transform:translateY(-4px); }
+  }
+
+  /* Quick chips */
+  .quick-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .chip {
+    padding:6px 14px; border:1px solid var(--border);
+    background:rgba(255,255,255,0.03); color:var(--text-muted);
+    font-family:'Jost', sans-serif; font-size:0.78rem;
+    cursor:pointer; border-radius:20px; transition:all 0.25s; letter-spacing:0.03em;
+  }
+  .chip:hover { border-color:var(--gold); color:var(--gold-light); background:rgba(201,168,76,0.08); }
+
+  /* Input area */
+  .chat-input-area {
+    border-top:1px solid var(--border);
+    padding-top:20px; margin-top:auto;
+    display:flex; gap:12px; align-items:flex-end;
+  }
+  .chat-input-area textarea {
+    flex:1; background:rgba(255,255,255,0.04);
+    border:1px solid var(--border); color:var(--cream);
+    padding:12px 16px; font-family:'Jost', sans-serif;
+    font-size:0.92rem; border-radius:2px; outline:none;
+    resize:none; min-height:48px; max-height:140px; line-height:1.5;
+    transition:border-color 0.3s;
+  }
+  .chat-input-area textarea:focus { border-color:var(--gold); }
+  .chat-input-area textarea::placeholder { color:var(--text-muted); font-style:italic; }
+  .send-btn {
+    width:48px; height:48px;
+    background:linear-gradient(135deg, var(--deep-red), var(--burgundy));
+    border:1px solid rgba(201,168,76,0.35);
+    color:var(--gold-light); cursor:pointer; border-radius:2px;
+    font-size:18px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all 0.3s;
+    box-shadow:0 4px 12px rgba(139,38,53,0.3);
+  }
+  .send-btn:hover { background:linear-gradient(135deg,#A02E40,var(--deep-red)); border-color:var(--gold); transform:translateY(-1px); }
+  .send-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+  .status-msg {
+    font-size:0.8rem; padding:8px 14px; border-radius:2px;
+    margin-bottom:8px; text-align:center;
+  }
+  .status-msg.error { background:rgba(180,40,40,0.15); border:1px solid rgba(180,40,40,0.3); color:#E88; }
+
+  @media(max-width:600px){
+    header { padding:32px 0 24px; }
+    .bubble { max-width:88%; }
+    .wine-card { flex-direction:column; }
+    .wine-img-box { width:100%; height:120px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-ornament">
+      <div class="ornament-line"></div>
+      <span class="wine-icon">🍷</span>
+      <div class="ornament-line"></div>
+    </div>
+    <!-- ✏️ CAMBIA EL NOMBRE DE TU VINOTECA AQUÍ -->
+    <h1>Sommelier Virtual</h1>
+    <p class="subtitle">Tu guía experta en vinos — personalizada para ti</p>
+  </header>
+
+  <div id="chat-screen">
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div class="quick-chips" id="quick-chips">
+      <button class="chip" onclick="sendChip(this)">🍇 Tintos con cuerpo</button>
+      <button class="chip" onclick="sendChip(this)">🥂 Blanco fresco y mineral</button>
+      <button class="chip" onclick="sendChip(this)">🌹 Un buen rosado</button>
+      <button class="chip" onclick="sendChip(this)">🇦🇷 Vinos argentinos</button>
+      <button class="chip" onclick="sendChip(this)">🇪🇸 Vinos españoles</button>
+      <button class="chip" onclick="sendChip(this)">🍖 Para maridar con carne</button>
+      <button class="chip" onclick="sendChip(this)">🍝 Para acompañar pasta</button>
+      <button class="chip" onclick="sendChip(this)">🎁 Algo especial de regalo</button>
+    </div>
+
+    <div id="status-area"></div>
+
+    <div class="chat-input-area">
+      <textarea id="user-input"
+        placeholder="Cuéntame qué tipo de vino buscas..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+</div>
+<script>
+// ============================================================
+// ✏️ CONFIGURA AQUÍ TU VINOTECA Y CATÁLOGO
+// ============================================================
+const RESTAURANT_NAME = "Tu Vinoteca"; // ← Cambia esto
+
+const WINE_CATALOG = `
+PEGA AQUÍ TU CATÁLOGO DE ~500 VINOS
+Formato sugerido por línea:
+Nombre: Zuccardi Malbec | Tipo: Tinto | Uva: Malbec | País: Argentina | Región: Mendoza | Año: 2021 | Precio: $45.000 | Características: Cuerpo pleno, taninos suaves, notas a ciruela y chocolate | Maridaje: Carnes rojas
+Nombre: Marqués de Riscal Reserva | Tipo: Tinto | Uva: Tempranillo | País: España | Región: Rioja | Año: 2019 | Precio: $85.000 | Características: Elegante, ácido equilibrado, notas a cereza y especias, 18 meses en barrica | Maridaje: Cordero, quesos curados
+`;
+// ============================================================
+
+const SYSTEM_PROMPT = `Eres un sommelier virtual experto y apasionado que trabaja en "${RESTAURANT_NAME}", una distinguida vinoteca y restaurante. Tu personalidad es cálida, accesible y apasionada por el vino — haces que los no expertos se sientan cómodos y los expertos se sientan comprendidos.
+
+Tu misión es ayudar a cada cliente a encontrar el vino perfecto según sus gustos, el momento o el maridaje que buscan.
+
+BASE DE DATOS DE VINOS DISPONIBLES:
+${WINE_CATALOG}
+
+INSTRUCCIONES:
+1. Saluda con calidez y pregunta sobre preferencias si no las conoces
+2. Haz preguntas conversacionales para entender gustos: ¿tintos, blancos, rosados? ¿dulces o secos? ¿les gusta la madera? ¿para qué ocasión?
+3. Cuando recomiendas vinos, usa el bloque JSON al final de tu mensaje para mostrar tarjetas visuales (2 a 4 opciones máximo)
+4. Explica brevemente por qué cada vino encaja con sus gustos — lenguaje accesible, evocador
+5. SOLO recomienda vinos que estén en la base de datos
+6. Responde siempre en español con tono elegante pero cercano
+
+FORMATO DE RECOMENDACIONES — cuando quieras mostrar tarjetas de vino, termina tu mensaje con:
+[VINOS_JSON]
+[
+  {
+    "nombre": "Nombre del vino",
+    "tipo": "Tinto/Blanco/Rosado",
+    "uva": "Variedad",
+    "pais": "País",
+    "region": "Región",
+    "anio": "Año",
+    "precio": "$XX.000",
+    "descripcion": "Descripción breve y atractiva",
+    "tags": ["con madera", "cuerpo pleno"],
+    "maridaje": "Ideal con..."
+  }
+]
+[/VINOS_JSON]`;
+
+let conversationHistory = [];
+let isLoading = false;
+
+function addMessage(role, content) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `message ${role === 'user' ? 'user' : 'assistant'}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role === 'user' ? 'user-av' : 'sommelier'}`;
+  avatar.textContent = role === 'user' ? '👤' : '🍷';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (role === 'assistant') {
+    const jsonMatch = content.match(/\[VINOS_JSON\]([\s\S]*?)\[\/VINOS_JSON\]/);
+    let text = content.replace(/\[VINOS_JSON\][\s\S]*?\[\/VINOS_JSON\]/, '').trim();
+    bubble.innerHTML = `<div>${text.replace(/\n/g, '<br>')}</div>`;
+    if (jsonMatch) {
+      try {
+        const wines = JSON.parse(jsonMatch[1].trim());
+        bubble.innerHTML += buildWineCards(wines);
+      } catch(e) { console.error(e); }
+    }
+  } else {
+    bubble.textContent = content;
+  }
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function buildWineCards(wines) {
+  return '<div class="wine-recommendations">' + wines.map(w => `
+    <div class="wine-card">
+      <div class="wine-img-box">🍾</div>
+      <div class="wine-info">
+        <div class="wine-name">${w.nombre || ''}</div>
+        <div class="wine-meta">${[w.tipo, w.uva, w.pais, w.region, w.anio].filter(Boolean).join(' · ')}</div>
+        ${w.tags?.length ? `<div class="wine-tags">${w.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+        <div class="wine-desc">${w.descripcion || ''}</div>
+        ${w.maridaje ? `<div class="wine-maridaje">🍽 ${w.maridaje}</div>` : ''}
+        <div class="wine-price">${w.precio || ''}</div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'message assistant'; div.id = 'typing-msg';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar sommelier'; avatar.textContent = '🍷';
+  const indicator = document.createElement('div');
+  indicator.className = 'typing-indicator';
+  indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  div.appendChild(avatar); div.appendChild(indicator);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+
+function setStatus(msg, type='error') {
+  document.getElementById('status-area').innerHTML = msg
+    ? `<div class="status-msg ${type}">${msg}</div>` : '';
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  document.getElementById('quick-chips').style.display = 'none';
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+  input.value = ''; input.style.height = 'auto';
+
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping(); setStatus('');
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: conversationHistory, systemPrompt: SYSTEM_PROMPT })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Error del servidor');
+
+    const reply = data.content?.[0]?.text || '';
+    conversationHistory.push({ role: 'assistant', content: reply });
+    removeTyping();
+    addMessage('assistant', reply);
+  } catch(err) {
+    removeTyping();
+    conversationHistory.pop();
+    setStatus(`⚠️ ${err.message}`);
+  } finally {
+    isLoading = false;
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function sendChip(btn) {
+  document.getElementById('user-input').value = btn.textContent.replace(/^\S+\s/, '');
+  sendMessage();
+}
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 140) + 'px'; }
+
+// Welcome message on load
+window.addEventListener('load', () => {
+  addMessage('assistant', `¡Bienvenido a ${RESTAURANT_NAME}! 🍷\n\nSoy tu sommelier virtual, y estoy aquí para guiarte hacia el vino perfecto.\n\n¿Qué te apetece hoy? Puedes contarme si prefieres tintos, blancos o rosados, si buscas algo para maridar con una comida, o simplemente explorar algo nuevo. ¡Estoy aquí para ayudarte!`);
+});
+</script>
+</body>
+</html>
